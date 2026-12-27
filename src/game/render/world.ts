@@ -306,6 +306,7 @@ export function createSky(scene: Scene): SkyResult {
   mat.specularColor = Color3.Black();
   mat.disableLighting = true;
   mat.backFaceCulling = false;
+  mat.fogEnabled = false;
   sky.material = mat;
   sky.infiniteDistance = true;
   sky.isPickable = false;
@@ -624,8 +625,8 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
       side.parent = standGroup;
       side.isPickable = false;
     }
-    const back = MeshBuilder.CreateBox('standBack', { width: 30.4, height: 5.4, depth: 0.4 }, scene);
-    back.position = new Vector3(0, 2.7, 8.8);
+    const back = MeshBuilder.CreateBox('standBack', { width: 30.4, height: 6.6, depth: 0.4 }, scene);
+    back.position = new Vector3(0, 3.3, 8.8);
     back.material = structureMat;
     back.parent = standGroup;
     back.isPickable = false;
@@ -850,6 +851,7 @@ export function createPitBuilding(scene: Scene, track: Track, concrete: Texture)
   windowBand.parent = root;
   windowBand.isPickable = false;
   root.position = new Vector3(s.x + s.nx * off, 0, s.z + s.nz * off);
-  root.rotation.y = Math.atan2(s.tx, s.tz);
+  // Turn the garage doors toward the track instead of down it.
+  root.rotation.y = Math.atan2(s.tx, s.tz) - Math.PI / 2;
   return root;
 }
