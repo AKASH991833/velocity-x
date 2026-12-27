@@ -146,7 +146,7 @@ export class Game {
     this.scene.fogColor = new Color3(0.76, 0.85, 0.95);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    this.scene.imageProcessingConfiguration.exposure = 1.06;
+    this.scene.imageProcessingConfiguration.exposure = 1.18;
     this.scene.imageProcessingConfiguration.contrast = 1.02;
 
     this.track = new Track(TRACK_POINTS);
@@ -220,7 +220,7 @@ export class Game {
     fill.specular = new Color3(0.2, 0.22, 0.25);
 
     const sun = new DirectionalLight('sun', sunDirection.scale(-1), this.scene);
-    sun.intensity = 4.1;
+    sun.intensity = 4.4;
     sun.diffuse = new Color3(1, 0.98, 0.95);
     sun.specular = new Color3(1, 1, 0.99);
     sun.position = sunDirection.scale(260);
@@ -286,12 +286,12 @@ export class Game {
     const pipeline = new DefaultRenderingPipeline('pipeline', true, this.scene, [camera]);
     pipeline.fxaaEnabled = true;
     pipeline.bloomEnabled = true;
-    pipeline.bloomThreshold = 0.72;
-    pipeline.bloomWeight = 0.28;
+    pipeline.bloomThreshold = 0.95;
+    pipeline.bloomWeight = 0.10;
     pipeline.bloomKernel = 32;
     pipeline.imageProcessing.toneMappingEnabled = true;
     pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    pipeline.imageProcessing.exposure = 1.06;
+    pipeline.imageProcessing.exposure = 1.18;
     pipeline.imageProcessing.contrast = 1.08;
     pipeline.imageProcessing.vignetteEnabled = true;
     pipeline.imageProcessing.vignetteWeight = 1.6;
@@ -340,13 +340,13 @@ export class Game {
     this.scene.environmentTexture = sky.environmentTexture;
     const dusk = t === 'dusk';
     this.sun.direction = sky.sunDirection.scale(-1);
-    this.sun.intensity = dusk ? 2.7 : 4.1;
+    this.sun.intensity = dusk ? 2.7 : 4.4;
     this.sun.diffuse = dusk ? new Color3(1, 0.87, 0.72) : new Color3(1, 0.98, 0.95);
     this.hemi.intensity = dusk ? 0.42 : 0.72;
     this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.76, 0.85, 0.95);
     this.scene.fogDensity = dusk ? 0.0004 : 0.00007;
-    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.06;
-    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.06;
+    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.18;
+    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.18;
   }
 
   setPreset(preset: QualityPreset): void {
