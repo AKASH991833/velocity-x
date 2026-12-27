@@ -352,7 +352,10 @@ function mixHex(a: string, b: string, t: number): string {
 }
 
 export function createGround(scene: Scene, grass: Texture): Mesh {
-  const ground = MeshBuilder.CreateGround('ground', { width: 6000, height: 6000, subdivisions: 1 }, scene);
+  const ground = MeshBuilder.CreateGround('ground', { width: 6000, height: 6000, subdivisions: 32 }, scene);
+  // Sit the terrain below the road surface: a single huge quad interpolates
+  // depth poorly and was drawing over the asphalt.
+  ground.position.y = -0.09;
   const mat = new PBRMaterial('groundMat', scene);
   mat.albedoTexture = grass;
   grass.uScale = 420;
@@ -612,7 +615,10 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
   stand.vScale = 1;
   standMat.roughness = 0.9;
   const structureMat = new PBRMaterial('structureMat', scene);
-  structureMat.albedoColor = new Color3(0.78, 0.79, 0.8);
+  structureMat.albedoTexture = concrete;
+  concrete.uScale = 6;
+  concrete.vScale = 3;
+  structureMat.albedoColor = new Color3(0.86, 0.87, 0.88);
   structureMat.roughness = 0.85;
   const roofMat = new PBRMaterial('roofMat', scene);
   roofMat.albedoColor = new Color3(0.16, 0.18, 0.22);
@@ -835,6 +841,14 @@ export function createPitBuilding(scene: Scene, track: Track, concrete: Texture)
   const off = -(track.halfWidth + 16);
   const building = MeshBuilder.CreateBox('pitBuilding', { width: 70, height: 8, depth: 12 }, scene);
   building.material = mat;
+  const bandMat = new PBRMaterial('pitBand', scene);
+  bandMat.albedoColor = new Color3(0.1, 0.12, 0.16);
+  bandMat.roughness = 0.6;
+  const band = MeshBuilder.CreateBox('pitBand', { width: 70.2, height: 0.5, depth: 12.2 }, scene);
+  band.position = new Vector3(0, 5.2, 0);
+  band.material = bandMat;
+  band.parent = root;
+  band.isPickable = false;
   building.position = new Vector3(0, 4, 0);
   building.parent = root;
   building.isPickable = false;

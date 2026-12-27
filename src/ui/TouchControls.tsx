@@ -100,17 +100,17 @@ export default function TouchControls({ game, onPause, onToggleAudio, soundOn }:
           </HoldButton>
           <div className="wheel">
             <svg viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="54" className="wheel-rim" />
-              <circle cx="60" cy="60" r="40" className="wheel-inner" />
+              <circle cx="60" cy="60" r="52" className="wheel-rim" />
+              <circle cx="60" cy="60" r="44" className="wheel-inner" />
               <g ref={wheelRef} className="wheel-spokes">
-                <rect x="55" y="20" width="10" height="34" rx="4" />
-                <rect x="55" y="66" width="10" height="34" rx="4" />
-                <rect x="20" y="55" width="34" height="10" rx="4" />
-                <rect x="66" y="55" width="34" height="10" rx="4" />
-                <circle cx="60" cy="60" r="12" className="wheel-hub" />
+                <path d="M52 30 h16 l4 22 h-24 z" />
+                <path d="M26 62 h26 l-4 14 h-20 z" />
+                <path d="M68 62 h26 l-2 14 h-20 z" />
+                <path d="M54 76 h12 v14 h-12 z" />
+                <circle cx="60" cy="60" r="13" className="wheel-hub" />
+                <circle cx="60" cy="60" r="5" className="wheel-hub-dot" />
               </g>
-              <path d="M 22 88 A 50 50 0 0 1 12 60" className="wheel-grip" />
-              <path d="M 98 88 A 50 50 0 0 0 108 60" className="wheel-grip" />
+              <circle cx="60" cy="9" r="3" className="wheel-marker" />
             </svg>
             <div className="steer-meter">
               <span style={{ width: `${Math.abs(steer) * 50}%`, left: steer < 0 ? 'auto' : '50%', right: steer < 0 ? '50%' : 'auto' }} />
