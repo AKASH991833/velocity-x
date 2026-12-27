@@ -142,8 +142,8 @@ export class Game {
     this.scene.clearColor = new Color4(0.55, 0.68, 0.85, 1);
     this.scene.ambientColor = new Color3(0.15, 0.16, 0.2);
     this.scene.fogMode = Scene.FOGMODE_EXP2;
-    this.scene.fogDensity = 0.00007;
-    this.scene.fogColor = new Color3(0.76, 0.85, 0.95);
+    this.scene.fogDensity = 0.00005;
+    this.scene.fogColor = new Color3(0.7, 0.81, 0.93);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
     this.scene.imageProcessingConfiguration.exposure = 1.18;
@@ -343,8 +343,8 @@ export class Game {
     this.sun.intensity = dusk ? 2.7 : 4.4;
     this.sun.diffuse = dusk ? new Color3(1, 0.87, 0.72) : new Color3(1, 0.98, 0.95);
     this.hemi.intensity = dusk ? 0.42 : 0.72;
-    this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.76, 0.85, 0.95);
-    this.scene.fogDensity = dusk ? 0.0004 : 0.00007;
+    this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.7, 0.81, 0.93);
+    this.scene.fogDensity = dusk ? 0.0004 : 0.00005;
     this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.18;
     if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.18;
   }
@@ -454,6 +454,9 @@ export class Game {
 
     // Camera.
     if (this.mode === 'menu') {
+      // Only the hero car is on screen in the menu, so no rival can be clipped
+      // by the frame edge or read as sitting on the barrier.
+      for (let i = 0; i < this.carVisuals.length; i++) this.carVisuals[i].root.setEnabled(i === 0);
       // Fixed three-quarter hero shot: the camera sits off the car's rear
       // quarter and sways gently. The look target is pushed sideways in camera
       // space so the car always lands right of the title block, fully in frame.

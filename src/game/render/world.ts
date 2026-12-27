@@ -267,16 +267,16 @@ export function createSky(scene: Scene, timeOfDay: TimeOfDay = 'day'): SkyResult
     width,
     height,
     (ctx, w, h) => {
-      const horizon = dusk ? '#ffd9a6' : '#d9eaf9';
-      const mid = dusk ? '#a8bcd8' : '#6aa8e4';
-      const zenith = dusk ? '#2b4a86' : '#2a78d4';
+      const horizon = dusk ? '#ffd9a6' : '#b9d7f2';
+      const mid = dusk ? '#a8bcd8' : '#6fa9e6';
+      const zenith = dusk ? '#2b4a86' : '#1a63c4';
       const ground = dusk ? '#6d7a6a' : '#93a494';
       // One linear gradient for the dome; painted in a single pass so it can
       // never be left half-filled.
       const grad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
       grad.addColorStop(0, zenith);
       grad.addColorStop(0.5, mid);
-      grad.addColorStop(0.86, dusk ? '#f0c79a' : '#a6cbf0');
+      grad.addColorStop(0.86, dusk ? '#f0c79a' : '#93c0ea');
       grad.addColorStop(1, horizon);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h * 0.5);
@@ -655,8 +655,8 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
       side.parent = standGroup;
       side.isPickable = false;
     }
-    const back = MeshBuilder.CreateBox('standBack', { width: 30.4, height: 6.6, depth: 0.4 }, scene);
-    back.position = new Vector3(0, 3.3, 8.8);
+    const back = MeshBuilder.CreateBox('standBack', { width: 30.4, height: 5.4, depth: 0.4 }, scene);
+    back.position = new Vector3(0, 2.7, 8.8);
     back.material = structureMat;
     back.parent = standGroup;
     back.isPickable = false;
@@ -678,9 +678,11 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
       pillar.parent = standGroup;
       pillar.isPickable = false;
     }
-    const off = -(track.halfWidth + 13);
+    const off = -(track.halfWidth + 16);
     standGroup.position = new Vector3(sm.x + sm.nx * off, 0, sm.z + sm.nz * off);
-    standGroup.rotation.y = Math.atan2(sm.tx, sm.tz) + Math.PI;
+    // Face the track: local +z runs away from the circuit so the 30 m width
+    // sits parallel to the barrier instead of poking toward the racing line.
+    standGroup.rotation.y = Math.atan2(-sm.nx, -sm.nz);
     standGroup.parent = root;
   }
 

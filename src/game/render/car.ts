@@ -418,12 +418,12 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
     well.parent = root;
 
     // Brake caliper, visible through the spokes.
-    const caliper = MeshBuilder.CreateBox('caliper' + i, { width: 0.06, height: 0.16, depth: 0.07 }, scene);
+    const caliper = MeshBuilder.CreateBox('caliper' + i, { width: 0.05, height: 0.12, depth: 0.06 }, scene);
     caliper.position = new Vector3(x + (x > 0 ? -0.06 : 0.06), radius + 0.02, z + 0.12);
     const caliperMat = new PBRMaterial('caliperMat' + i, scene);
-    caliperMat.albedoColor = new Color3(0.85, 0.12, 0.1);
-    caliperMat.metallic = 0.3;
-    caliperMat.roughness = 0.4;
+    caliperMat.albedoColor = new Color3(0.17, 0.18, 0.2);
+    caliperMat.metallic = 0.55;
+    caliperMat.roughness = 0.45;
     caliper.material = caliperMat;
     caliper.parent = spinNode;
 
