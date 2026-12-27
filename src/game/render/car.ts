@@ -37,10 +37,10 @@ interface Section {
 const WHEEL_R = 0.345;
 const FRONT_Z = 1.33;
 const REAR_Z = -1.33;
-const ARCH_R = 0.5;
+const ARCH_R = 0.58;
 
 function archLift(z: number): number {
-  let lift = 0.16;
+  let lift = 0.3;
   for (const wz of [FRONT_Z, REAR_Z]) {
     const dz = Math.abs(z - wz);
     if (dz < ARCH_R) {
@@ -236,8 +236,8 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   splitter.parent = root;
   shadowCasters.push(splitter);
 
-  const diffuser = MeshBuilder.CreateBox('diffuser', { width: 1.6, height: 0.22, depth: 0.5 }, scene);
-  diffuser.position = new Vector3(0, 0.2, -2.0);
+  const diffuser = MeshBuilder.CreateBox('diffuser', { width: 1.42, height: 0.16, depth: 0.44 }, scene);
+  diffuser.position = new Vector3(0, 0.24, -2.02);
   diffuser.material = trim;
   diffuser.parent = root;
   shadowCasters.push(diffuser);
@@ -251,8 +251,8 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   }
 
   // Rear wing.
-  const wing = MeshBuilder.CreateBox('wing', { width: 1.62, height: 0.05, depth: 0.34 }, scene);
-  wing.position = new Vector3(0, 1.06, -2.02);
+  const wing = MeshBuilder.CreateBox('wing', { width: 1.52, height: 0.04, depth: 0.3 }, scene);
+  wing.position = new Vector3(0, 1.04, -2.04);
   wing.rotation.x = -0.12;
   wing.material = trim;
   wing.parent = root;
@@ -296,8 +296,8 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   const brakeLight = new StandardMaterial('brakeLightMat', scene);
   brakeLight.emissiveColor = new Color3(0.7, 0.05, 0.05);
   brakeLight.diffuseColor = new Color3(0.3, 0.02, 0.02);
-  const tail = MeshBuilder.CreateBox('taillight', { width: 1.42, height: 0.08, depth: 0.06 }, scene);
-  tail.position = new Vector3(0, 0.78, -2.19);
+  const tail = MeshBuilder.CreateBox('taillight', { width: 1.3, height: 0.07, depth: 0.06 }, scene);
+  tail.position = new Vector3(0, 0.74, -2.19);
   tail.material = brakeLight;
   tail.parent = root;
 
@@ -365,7 +365,7 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
 
     const steerNode = new TransformNode('wheelSteer' + i, scene);
     steerNode.parent = root;
-    steerNode.position = new Vector3(x, radius, z);
+    steerNode.position = new Vector3(x * 1.06, radius, z);
 
     const spinNode = new TransformNode('wheelSpin' + i, scene);
     spinNode.parent = steerNode;
