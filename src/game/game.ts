@@ -488,7 +488,14 @@ export class Game {
       );
       const yaw = Math.atan2(back.x, back.z);
       this.mirrorCamera.rotation.set(-0.06, yaw, 0);
-      this.mirrorCamera.setEnabled(this.mirrorEnabled && this.mode === 'race');
+      const wantMirror = this.mirrorEnabled && this.mode === 'race';
+      this.mirrorCamera.setEnabled(wantMirror);
+      // A camera listed in activeCameras renders even when disabled, so the
+      // list itself has to change with the mode.
+      const cams = wantMirror ? [this.camera, this.mirrorCamera] : [this.camera];
+      if ((this.scene.activeCameras?.length ?? 1) !== cams.length) {
+        this.scene.activeCameras = cams;
+      }
     }
 
     // Keep the shadow frustum and reflection probe around the player.
