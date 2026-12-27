@@ -355,15 +355,19 @@ export class Track {
 
   /** Widest point of the track at a sample, used for grid placement. */
   gridSlot(slot: number): { x: number; z: number; yaw: number } {
-    // Stagger the grid behind the start line, two columns.
+    // Stagger the grid behind the start line, two columns. The cars are
+    // aligned with the straight ahead rather than the local tangent, which
+    // still bends slightly where the last corner meets the straight.
     const n = this.samples.length;
-    const back = 12 + Math.floor(slot / 2) * 9;
-    const side = slot % 2 === 0 ? -3.2 : 3.2;
+    const back = 16 + Math.floor(slot / 2) * 10;
+    const side = slot % 2 === 0 ? -3.0 : 3.0;
     const s = this.length - back;
     const idx = Math.floor((s / this.length) * n) % n;
-    const sm = this.samples[idx];
-    const yaw = Math.atan2(sm.tx, sm.tz);
-    return { x: sm.x + sm.nx * side, z: sm.z + sm.nz * side, yaw };
+    const lookIdx = (idx + Math.round(40 / this.spacing)) % n;
+    const here = this.samples[idx];
+    const ahead = this.samples[lookIdx];
+    const yaw = Math.atan2(ahead.tx, ahead.tz);
+    return { x: here.x + ahead.nx * side, z: here.z + ahead.nz * side, yaw };
   }
 
   private computeRacingLine(): Float32Array {
