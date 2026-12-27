@@ -146,8 +146,8 @@ export class Game {
     this.scene.fogColor = new Color3(0.78, 0.85, 0.94);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    this.scene.imageProcessingConfiguration.exposure = 1.02;
-    this.scene.imageProcessingConfiguration.contrast = 1.08;
+    this.scene.imageProcessingConfiguration.exposure = 1.16;
+    this.scene.imageProcessingConfiguration.contrast = 1.04;
 
     this.track = new Track(TRACK_POINTS);
     this.race = new RaceSim(this.track, DEFAULT_GRID);
@@ -208,7 +208,7 @@ export class Game {
     this.scene.environmentIntensity = 1.05;
 
     const hemi = new HemisphericLight('hemi', new Vector3(0, 1, 0), this.scene);
-    hemi.intensity = 0.55;
+    hemi.intensity = 0.72;
     hemi.diffuse = new Color3(0.72, 0.82, 1);
     hemi.groundColor = new Color3(0.3, 0.32, 0.28);
     this.hemi = hemi;
@@ -220,7 +220,7 @@ export class Game {
     fill.specular = new Color3(0.2, 0.22, 0.25);
 
     const sun = new DirectionalLight('sun', sunDirection.scale(-1), this.scene);
-    sun.intensity = 3.7;
+    sun.intensity = 4.1;
     sun.diffuse = new Color3(1, 0.98, 0.95);
     sun.specular = new Color3(1, 1, 0.99);
     sun.position = sunDirection.scale(260);
@@ -291,7 +291,7 @@ export class Game {
     pipeline.bloomKernel = 32;
     pipeline.imageProcessing.toneMappingEnabled = true;
     pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    pipeline.imageProcessing.exposure = 1.02;
+    pipeline.imageProcessing.exposure = 1.16;
     pipeline.imageProcessing.contrast = 1.08;
     pipeline.imageProcessing.vignetteEnabled = true;
     pipeline.imageProcessing.vignetteWeight = 1.6;
@@ -340,13 +340,13 @@ export class Game {
     this.scene.environmentTexture = sky.environmentTexture;
     const dusk = t === 'dusk';
     this.sun.direction = sky.sunDirection.scale(-1);
-    this.sun.intensity = dusk ? 2.7 : 3.7;
+    this.sun.intensity = dusk ? 2.7 : 4.1;
     this.sun.diffuse = dusk ? new Color3(1, 0.87, 0.72) : new Color3(1, 0.98, 0.95);
-    this.hemi.intensity = dusk ? 0.42 : 0.55;
+    this.hemi.intensity = dusk ? 0.42 : 0.72;
     this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.78, 0.85, 0.94);
     this.scene.fogDensity = dusk ? 0.0004 : 0.00026;
-    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.02;
-    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.02;
+    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.16;
+    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.16;
   }
 
   setPreset(preset: QualityPreset): void {
@@ -454,17 +454,26 @@ export class Game {
 
     // Camera.
     if (this.mode === 'menu') {
-      this.menuAngle += dt * 0.28;
+      // Fixed three-quarter hero shot: the camera sits off the car's rear
+      // quarter and sways gently. The look target is pushed sideways in camera
+      // space so the car always lands right of the title block, fully in frame.
+      this.menuAngle += dt;
       const base = playerVehicle.pos;
-      const radius = 11.5;
+      const fwd = playerVehicle.forward;
       const right = playerVehicle.right;
-      // Aim left of the car so the car sits right of the title block.
-      const target = new Vector3(base.x - right.x * 3.2, base.y + 0.3, base.z - right.z * 3.2);
+      const sway = Math.sin(this.menuAngle * 0.22) * 0.55;
+      const back = 9.4;
+      const side = 5.4 + sway;
       const pos = new Vector3(
-        base.x + Math.cos(this.menuAngle) * radius,
-        base.y + 2.5 + Math.sin(this.menuAngle * 0.6) * 0.5,
-        base.z + Math.sin(this.menuAngle) * radius
+        base.x - fwd.x * back + right.x * side,
+        base.y + 2.35 + Math.sin(this.menuAngle * 0.3) * 0.12,
+        base.z - fwd.z * back + right.z * side
       );
+      const center = new Vector3(base.x, base.y + 0.62, base.z);
+      const view = center.subtract(pos);
+      view.normalize();
+      const camRight = Vector3.Cross(view, Vector3.Up()).normalize();
+      const target = center.add(camRight.scale(2.15));
       this.camera.position = Vector3.Lerp(this.camera.position, pos, 1 - Math.exp(-4 * dt));
       this.cameraTarget = Vector3.Lerp(this.cameraTarget, target, 1 - Math.exp(-6 * dt));
       this.camera.setTarget(this.cameraTarget);

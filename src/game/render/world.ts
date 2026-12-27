@@ -267,10 +267,10 @@ export function createSky(scene: Scene, timeOfDay: TimeOfDay = 'day'): SkyResult
     width,
     height,
     (ctx, w, h) => {
-      const horizon = dusk ? '#ffcf94' : '#dcecff';
-      const mid = dusk ? '#8fa8cf' : '#8ec2f4';
-      const zenith = dusk ? '#12295c' : '#1553b4';
-      const ground = '#6b7a63';
+      const horizon = dusk ? '#ffd9a6' : '#eef6ff';
+      const mid = dusk ? '#a8bcd8' : '#8ec6f7';
+      const zenith = dusk ? '#2b4a86' : '#3a86dd';
+      const ground = dusk ? '#6d7a6a' : '#94a394';
       for (let y = 0; y < h; y++) {
         const t = y / h; // 0 = zenith, 1 = nadir
         let color: string;
