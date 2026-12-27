@@ -1,1 +1,0 @@
-import{It as e}from"./index-k2Ek5SNY.js";var t=class extends e{constructor(e,t){super(e,t,3)}};export{t};
