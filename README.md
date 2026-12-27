@@ -14,6 +14,8 @@ Built with Babylon.js, TypeScript, Vite and React. No paid APIs, no external ass
 ![Racing](docs/screenshot-race.png)
 ![Chase camera](docs/screenshot-chase.png)
 
+**Scope:** [SCOPE.md](SCOPE.md) sets out plainly what this build really does, what is approximated and what is not in it yet. Read it before expecting more than Phase 1.
+
 ## What is in this build (Phase 1)
 
 - **One car**: the VX-GT, a rear-wheel-drive sports car with a 428 Nm torque curve, six-speed gearbox and semi-slick tyres.
