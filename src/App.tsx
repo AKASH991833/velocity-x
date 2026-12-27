@@ -49,6 +49,7 @@ export default function App() {
         game.setControlMode(settings.controlMode);
         game.audio.setEnabled(settings.sound);
         game.cameraMode = settings.camera;
+        (window as unknown as { __vx: Game }).__vx = game;
         game.onAutoPause = () => setPaused(true);
         game.onFinish = (res) => {
           setResults(res);

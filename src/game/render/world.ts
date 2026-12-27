@@ -96,13 +96,13 @@ export function grassTexture(scene: Scene): DynamicTexture {
     512,
     512,
     (ctx, w, h) => {
-      ctx.fillStyle = '#4a6b31';
+      ctx.fillStyle = '#57663c';
       ctx.fillRect(0, 0, w, h);
       for (let i = 0; i < 14000; i++) {
         const x = rand() * w;
         const y = rand() * h;
-        const g = 70 + Math.floor(rand() * 70);
-        ctx.strokeStyle = `rgba(${Math.floor(g * 0.55)},${g},${Math.floor(g * 0.4)},0.5)`;
+        const g = 64 + Math.floor(rand() * 52);
+        ctx.strokeStyle = `rgba(${Math.floor(g * 0.82)},${g},${Math.floor(g * 0.66)},0.5)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -111,7 +111,7 @@ export function grassTexture(scene: Scene): DynamicTexture {
       }
       // Dry patches.
       for (let i = 0; i < 40; i++) {
-        ctx.fillStyle = `rgba(120,110,60,${0.05 + rand() * 0.08})`;
+        ctx.fillStyle = `rgba(120,112,74,${0.06 + rand() * 0.09})`;
         ctx.beginPath();
         ctx.ellipse(rand() * w, rand() * h, 10 + rand() * 50, 8 + rand() * 30, rand() * Math.PI, 0, Math.PI * 2);
         ctx.fill();
@@ -247,9 +247,9 @@ export function createSky(scene: Scene): SkyResult {
     width,
     height,
     (ctx, w, h) => {
-      const horizon = '#cfe2f7';
-      const mid = '#8fb9e8';
-      const zenith = '#1f5bb5';
+      const horizon = '#d8e8fb';
+      const mid = '#79aee6';
+      const zenith = '#12459c';
       const ground = '#6b7a63';
       for (let y = 0; y < h; y++) {
         const t = y / h; // 0 = zenith, 1 = nadir
@@ -699,6 +699,37 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
   beam.parent = gantry;
   beam.isPickable = false;
 
+  const liveryMat = new PBRMaterial('liveryMat', scene);
+  liveryMat.albedoColor = new Color3(0.82, 0.1, 0.12);
+  liveryMat.roughness = 0.5;
+  for (const y of [6.55, 7.85]) {
+    const stripe = MeshBuilder.CreateBox('gantryStripe', { width: (track.halfWidth + 2) * 2, height: 0.16, depth: 0.74 }, scene);
+    stripe.position = new Vector3(0, y, 0);
+    stripe.material = liveryMat;
+    stripe.parent = gantry;
+    stripe.isPickable = false;
+  }
+  // Start light pod.
+  const podMat = new PBRMaterial('podMat', scene);
+  podMat.albedoColor = new Color3(0.08, 0.08, 0.09);
+  podMat.roughness = 0.6;
+  const pod = MeshBuilder.CreateBox('startPod', { width: 3.4, height: 0.7, depth: 0.5 }, scene);
+  pod.position = new Vector3(0, 6.1, 0.2);
+  pod.material = podMat;
+  pod.parent = gantry;
+  pod.isPickable = false;
+  for (let i = 0; i < 5; i++) {
+    const lamp = MeshBuilder.CreateSphere('startLamp', { diameter: 0.34, segments: 8 }, scene);
+    lamp.position = new Vector3(-1.2 + i * 0.6, 6.1, 0.48);
+    const lampM = new PBRMaterial('startLampMat', scene);
+    lampM.albedoColor = new Color3(0.25, 0.03, 0.03);
+    lampM.emissiveColor = new Color3(0.9, 0.1, 0.1);
+    lampM.emissiveIntensity = 0.8;
+    lamp.material = lampM;
+    lamp.parent = gantry;
+    lamp.isPickable = false;
+  }
+
   const banner = MeshBuilder.CreatePlane('banner', { width: 14, height: 1.3 }, scene);
   const bannerTex = canvasTexture(
     scene,
@@ -791,6 +822,33 @@ export function createPitBuilding(scene: Scene, track: Track, concrete: Texture)
   roof.position = new Vector3(0, 8.3, 0);
   roof.parent = root;
   roof.isPickable = false;
+
+  // Garage doors and a window band so it reads as a pit block, not a slab.
+  const doorMat = new PBRMaterial('doorMat', scene);
+  doorMat.albedoColor = new Color3(0.12, 0.13, 0.15);
+  doorMat.roughness = 0.6;
+  doorMat.metallic = 0.2;
+  for (let i = 0; i < 7; i++) {
+    const door = MeshBuilder.CreateBox('pitDoor', { width: 7.4, height: 4.6, depth: 0.3 }, scene);
+    door.position = new Vector3(-27 + i * 9, 2.4, -6.1);
+    door.material = doorMat;
+    door.parent = root;
+    door.isPickable = false;
+    const trim = MeshBuilder.CreateBox('pitDoorTrim', { width: 7.8, height: 0.25, depth: 0.4 }, scene);
+    trim.position = new Vector3(-27 + i * 9, 4.85, -6.15);
+    trim.material = doorMat;
+    trim.parent = root;
+    trim.isPickable = false;
+  }
+  const windowBand = MeshBuilder.CreateBox('pitWindows', { width: 66, height: 1.5, depth: 0.25 }, scene);
+  windowBand.position = new Vector3(0, 6.4, -6.05);
+  const glassMat = new PBRMaterial('pitGlass', scene);
+  glassMat.albedoColor = new Color3(0.1, 0.16, 0.22);
+  glassMat.metallic = 0.6;
+  glassMat.roughness = 0.12;
+  windowBand.material = glassMat;
+  windowBand.parent = root;
+  windowBand.isPickable = false;
   root.position = new Vector3(s.x + s.nx * off, 0, s.z + s.nz * off);
   root.rotation.y = Math.atan2(s.tx, s.tz);
   return root;

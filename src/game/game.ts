@@ -124,11 +124,11 @@ export class Game {
     this.scene.ambientColor = new Color3(0.15, 0.16, 0.2);
     this.scene.fogMode = Scene.FOGMODE_EXP2;
     this.scene.fogDensity = 0.00032;
-    this.scene.fogColor = new Color3(0.74, 0.82, 0.92);
+    this.scene.fogColor = new Color3(0.7, 0.79, 0.9);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    this.scene.imageProcessingConfiguration.exposure = 1.02;
-    this.scene.imageProcessingConfiguration.contrast = 1.08;
+    this.scene.imageProcessingConfiguration.exposure = 1.06;
+    this.scene.imageProcessingConfiguration.contrast = 1.12;
 
     this.track = new Track(TRACK_POINTS);
     this.race = new RaceSim(this.track, DEFAULT_GRID);
@@ -187,9 +187,9 @@ export class Game {
     this.scene.environmentIntensity = 1.05;
 
     const hemi = new HemisphericLight('hemi', new Vector3(0, 1, 0), this.scene);
-    hemi.intensity = 0.62;
-    hemi.diffuse = new Color3(0.78, 0.86, 1);
-    hemi.groundColor = new Color3(0.34, 0.34, 0.3);
+    hemi.intensity = 0.5;
+    hemi.diffuse = new Color3(0.62, 0.74, 0.95);
+    hemi.groundColor = new Color3(0.26, 0.27, 0.22);
 
     // Fill light from the opposite side so bodywork never goes to mud.
     const fill = new DirectionalLight('fill', new Vector3(-0.4, -0.5, -0.7), this.scene);
@@ -198,8 +198,8 @@ export class Game {
     fill.specular = new Color3(0.2, 0.22, 0.25);
 
     const sun = new DirectionalLight('sun', sunDirection.scale(-1), this.scene);
-    sun.intensity = 3.5;
-    sun.diffuse = new Color3(1, 0.98, 0.94);
+    sun.intensity = 3.8;
+    sun.diffuse = new Color3(1, 0.95, 0.86);
     sun.specular = new Color3(1, 0.99, 0.95);
     sun.position = sunDirection.scale(260);
     sun.shadowMinZ = 1;
