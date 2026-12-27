@@ -146,8 +146,8 @@ export class Game {
     this.scene.fogColor = new Color3(0.78, 0.85, 0.94);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    this.scene.imageProcessingConfiguration.exposure = 1.16;
-    this.scene.imageProcessingConfiguration.contrast = 1.04;
+    this.scene.imageProcessingConfiguration.exposure = 1.24;
+    this.scene.imageProcessingConfiguration.contrast = 1.02;
 
     this.track = new Track(TRACK_POINTS);
     this.race = new RaceSim(this.track, DEFAULT_GRID);
@@ -291,7 +291,7 @@ export class Game {
     pipeline.bloomKernel = 32;
     pipeline.imageProcessing.toneMappingEnabled = true;
     pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    pipeline.imageProcessing.exposure = 1.16;
+    pipeline.imageProcessing.exposure = 1.24;
     pipeline.imageProcessing.contrast = 1.08;
     pipeline.imageProcessing.vignetteEnabled = true;
     pipeline.imageProcessing.vignetteWeight = 1.6;
@@ -345,8 +345,8 @@ export class Game {
     this.hemi.intensity = dusk ? 0.42 : 0.72;
     this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.78, 0.85, 0.94);
     this.scene.fogDensity = dusk ? 0.0004 : 0.00026;
-    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.16;
-    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.16;
+    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.24;
+    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.24;
   }
 
   setPreset(preset: QualityPreset): void {
@@ -462,11 +462,11 @@ export class Game {
       const fwd = playerVehicle.forward;
       const right = playerVehicle.right;
       const sway = Math.sin(this.menuAngle * 0.22) * 0.55;
-      const back = 9.4;
-      const side = 5.4 + sway;
+      const back = 11.4;
+      const side = 6.2 + sway;
       const pos = new Vector3(
         base.x - fwd.x * back + right.x * side,
-        base.y + 2.35 + Math.sin(this.menuAngle * 0.3) * 0.12,
+        base.y + 2.6 + Math.sin(this.menuAngle * 0.3) * 0.12,
         base.z - fwd.z * back + right.z * side
       );
       const center = new Vector3(base.x, base.y + 0.62, base.z);

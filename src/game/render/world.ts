@@ -267,23 +267,20 @@ export function createSky(scene: Scene, timeOfDay: TimeOfDay = 'day'): SkyResult
     width,
     height,
     (ctx, w, h) => {
-      const horizon = dusk ? '#ffd9a6' : '#eef6ff';
-      const mid = dusk ? '#a8bcd8' : '#8ec6f7';
-      const zenith = dusk ? '#2b4a86' : '#3a86dd';
-      const ground = dusk ? '#6d7a6a' : '#94a394';
-      for (let y = 0; y < h; y++) {
-        const t = y / h; // 0 = zenith, 1 = nadir
-        let color: string;
-        if (t < 0.5) {
-          const k = t / 0.5; // 0 at zenith, 1 at horizon
-          const c = mixHex(zenith, mid, Math.pow(k, 0.55));
-          color = mixHex(c, horizon, Math.pow(k, 3.2));
-        } else {
-          color = ground;
-        }
-        ctx.fillStyle = color;
-        ctx.fillRect(0, y, w, 1);
-      }
+      const horizon = dusk ? '#ffd9a6' : '#f4faff';
+      const mid = dusk ? '#a8bcd8' : '#a4d2f8';
+      const zenith = dusk ? '#2b4a86' : '#6fa8e8';
+      const ground = dusk ? '#6d7a6a' : '#9fb0a0';
+      // One linear gradient for the dome; painted in a single pass so it can
+      // never be left half-filled.
+      const grad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+      grad.addColorStop(0, zenith);
+      grad.addColorStop(0.55, mid);
+      grad.addColorStop(1, horizon);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h * 0.5);
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, h * 0.5, w, h * 0.5);
       // Sun glow and disc.
       const sunX = w * 0.5;
       const sunY = h * (0.5 - SUN_ELEVATION / Math.PI);
