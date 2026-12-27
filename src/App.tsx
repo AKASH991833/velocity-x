@@ -13,9 +13,10 @@ interface Settings {
   controlMode: ControlMode;
   sound: boolean;
   camera: 'chase' | 'hood';
+  timeOfDay: 'day' | 'dusk';
 }
 
-const DEFAULTS: Settings = { preset: 'auto', controlMode: 'buttons', sound: true, camera: 'chase' };
+const DEFAULTS: Settings = { preset: 'auto', controlMode: 'buttons', sound: true, camera: 'chase', timeOfDay: 'day' };
 
 function loadSettings(): Settings {
   try {
@@ -49,6 +50,7 @@ export default function App() {
         game.setControlMode(settings.controlMode);
         game.audio.setEnabled(settings.sound);
         game.cameraMode = settings.camera;
+        game.setTimeOfDay(settings.timeOfDay);
         (window as unknown as { __vx: Game }).__vx = game;
         game.onAutoPause = () => setPaused(true);
         game.onFinish = (res) => {
@@ -82,6 +84,7 @@ export default function App() {
     game.audio.setEnabled(settings.sound);
     game.cameraMode = settings.camera;
     game.setMirrorEnabled(settings.preset !== 'low');
+    game.setTimeOfDay(settings.timeOfDay);
   }, [settings]);
 
   const startRace = async () => {

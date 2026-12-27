@@ -8,6 +8,7 @@ interface Props {
     controlMode: ControlMode;
     sound: boolean;
     camera: 'chase' | 'hood';
+    timeOfDay: 'day' | 'dusk';
   };
   onChange: (s: Props['settings']) => void;
   onStart: () => void;
@@ -90,6 +91,20 @@ export default function Menu({ settings, onChange, onStart, backend }: Props) {
                     onClick={() => onChange({ ...settings, camera: c })}
                   >
                     {c.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="setting-row">
+              <label>TIME OF DAY</label>
+              <div className="segmented">
+                {(['day', 'dusk'] as const).map((tod) => (
+                  <button
+                    key={tod}
+                    className={settings.timeOfDay === tod ? 'active' : ''}
+                    onClick={() => onChange({ ...settings, timeOfDay: tod })}
+                  >
+                    {tod.toUpperCase()}
                   </button>
                 ))}
               </div>

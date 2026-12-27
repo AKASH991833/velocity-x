@@ -65,11 +65,11 @@ function bodyTop(z: number): number {
   // Rear deck, rising over the rear haunch, dipping across the doors, then the nose.
   const rear = 0.9;
   const mid = 1.02;
-  const nose = 0.72;
+  const nose = 0.66;
   if (t < 0.28) return rear + (mid - rear) * (t / 0.28);
   if (t < 0.55) return mid - 0.03 * ((t - 0.28) / 0.27);
   if (t < 0.82) return mid - 0.03 - (mid - 0.03 - nose) * ((t - 0.55) / 0.27);
-  return nose - (t - 0.82) * 0.5;
+  return nose - (t - 0.82) * 0.72;
 }
 
 function buildSections(): Section[] {
@@ -241,6 +241,18 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   diffuser.material = trim;
   diffuser.parent = root;
   shadowCasters.push(diffuser);
+  for (let i = -2; i <= 2; i++) {
+    const fin = MeshBuilder.CreateBox('diffuserFin', { width: 0.03, height: 0.14, depth: 0.42 }, scene);
+    fin.position = new Vector3(i * 0.26, 0.24, -2.04);
+    fin.material = trim;
+    fin.parent = root;
+  }
+  // Body-coloured rear panel above the diffuser.
+  const rearPanel = MeshBuilder.CreateBox('rearPanel', { width: 1.34, height: 0.26, depth: 0.05 }, scene);
+  rearPanel.position = new Vector3(0, 0.46, -2.17);
+  rearPanel.material = paint;
+  rearPanel.parent = root;
+  shadowCasters.push(rearPanel);
 
   for (const side of [-1, 1]) {
     const sill = MeshBuilder.CreateBox('sill', { width: 0.12, height: 0.16, depth: 1.7 }, scene);
@@ -285,12 +297,18 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   headlight.specularColor = new Color3(0.1, 0.1, 0.1);
 
   for (const side of [-1, 1]) {
-    const lamp = MeshBuilder.CreateBox('headlamp', { width: 0.46, height: 0.1, depth: 0.12 }, scene);
-    lamp.position = new Vector3(side * 0.48, 0.64, 2.07);
-    lamp.rotation.y = side * 0.18;
-    lamp.rotation.z = side * -0.05;
-    lamp.material = headlight;
-    lamp.parent = root;
+    const surround = MeshBuilder.CreateBox('lampSurround', { width: 0.52, height: 0.16, depth: 0.08 }, scene);
+    surround.position = new Vector3(side * 0.46, 0.62, 2.03);
+    surround.rotation.y = side * 0.2;
+    surround.material = trim;
+    surround.parent = root;
+    for (let k = 0; k < 2; k++) {
+      const lamp = MeshBuilder.CreateBox('headlamp', { width: 0.18, height: 0.08, depth: 0.1 }, scene);
+      lamp.position = new Vector3(side * (0.34 + k * 0.2), 0.63, 2.07 - k * 0.02);
+      lamp.rotation.y = side * 0.2;
+      lamp.material = headlight;
+      lamp.parent = root;
+    }
   }
 
   const brakeLight = new StandardMaterial('brakeLightMat', scene);
@@ -420,6 +438,48 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
 
     wheels.push({ steerNode, spinNode, radius });
     void isFront;
+  }
+
+  // ---- Wheel arch flares ------------------------------------------------
+  // A curved lip around each wheel opening is the strongest cue that this is
+  // a car body rather than a box.
+  const archMat = new PBRMaterial('archMat', scene);
+  archMat.albedoColor = Color3.FromHexString(colorHex);
+  archMat.metallic = 0.55;
+  archMat.roughness = 0.22;
+  archMat.clearCoat.isEnabled = true;
+  archMat.clearCoat.intensity = 0.9;
+  const archInnerMat = new PBRMaterial('archInnerMat', scene);
+  archInnerMat.albedoColor = new Color3(0.02, 0.02, 0.025);
+  archInnerMat.roughness = 0.95;
+
+  for (const wz of [FRONT_Z, REAR_Z]) {
+    for (const side of [-1, 1]) {
+      const cx = side * 0.88;
+      const inner: Vector3[] = [];
+      const outer: Vector3[] = [];
+      const linerA: Vector3[] = [];
+      const linerB: Vector3[] = [];
+      const steps = 18;
+      const start = -1.95;
+      const end = 1.95;
+      for (let i = 0; i <= steps; i++) {
+        const th = start + ((end - start) * i) / steps;
+        const y = WHEEL_R + Math.sin(th) * 0.53;
+        const z = wz + Math.cos(th) * 0.53;
+        inner.push(new Vector3(cx - side * 0.05, y, z));
+        outer.push(new Vector3(cx + side * 0.1, y, z));
+        linerA.push(new Vector3(cx - side * 0.06, WHEEL_R + Math.sin(th) * 0.47, wz + Math.cos(th) * 0.47));
+        linerB.push(new Vector3(cx - side * 0.2, WHEEL_R + Math.sin(th) * 0.45, wz + Math.cos(th) * 0.45));
+      }
+      const flare = MeshBuilder.CreateRibbon('archFlare', { pathArray: [inner, outer], sideOrientation: Mesh.DOUBLESIDE }, scene);
+      flare.material = archMat;
+      flare.parent = root;
+      shadowCasters.push(flare);
+      const liner = MeshBuilder.CreateRibbon('archLiner', { pathArray: [linerA, linerB], sideOrientation: Mesh.DOUBLESIDE }, scene);
+      liner.material = archInnerMat;
+      liner.parent = root;
+    }
   }
 
   return { root, wheels, paint, brakeLight, headlight, shadowCasters };

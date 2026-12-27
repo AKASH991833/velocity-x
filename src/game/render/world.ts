@@ -111,13 +111,13 @@ export function grassTexture(scene: Scene): DynamicTexture {
     512,
     512,
     (ctx, w, h) => {
-      ctx.fillStyle = '#57663c';
+      ctx.fillStyle = '#4f5a41';
       ctx.fillRect(0, 0, w, h);
       for (let i = 0; i < 14000; i++) {
         const x = rand() * w;
         const y = rand() * h;
-        const g = 64 + Math.floor(rand() * 52);
-        ctx.strokeStyle = `rgba(${Math.floor(g * 0.82)},${g},${Math.floor(g * 0.66)},0.5)`;
+        const g = 62 + Math.floor(rand() * 40);
+        ctx.strokeStyle = `rgba(${Math.floor(g * 0.92)},${g},${Math.floor(g * 0.8)},0.45)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -126,7 +126,7 @@ export function grassTexture(scene: Scene): DynamicTexture {
       }
       // Dry patches.
       for (let i = 0; i < 40; i++) {
-        ctx.fillStyle = `rgba(120,112,74,${0.06 + rand() * 0.09})`;
+        ctx.fillStyle = `rgba(112,108,86,${0.07 + rand() * 0.1})`;
         ctx.beginPath();
         ctx.ellipse(rand() * w, rand() * h, 10 + rand() * 50, 8 + rand() * 30, rand() * Math.PI, 0, Math.PI * 2);
         ctx.fill();
@@ -251,10 +251,15 @@ export interface SkyResult {
   environmentTexture: BaseTexture;
 }
 
-const SUN_AZIMUTH = 3.4;
-const SUN_ELEVATION = 0.46;
+const SUN_AZIMUTH = 3.15;
+const SUN_ELEVATION_DAY = 1.02;
+const SUN_ELEVATION_DUSK = 0.2;
 
-export function createSky(scene: Scene): SkyResult {
+export type TimeOfDay = 'day' | 'dusk';
+
+export function createSky(scene: Scene, timeOfDay: TimeOfDay = 'day'): SkyResult {
+  const dusk = timeOfDay === 'dusk';
+  const SUN_ELEVATION = dusk ? SUN_ELEVATION_DUSK : SUN_ELEVATION_DAY;
   const width = 2048;
   const height = 1024;
   const tex = canvasTexture(
@@ -262,9 +267,9 @@ export function createSky(scene: Scene): SkyResult {
     width,
     height,
     (ctx, w, h) => {
-      const horizon = '#ffd6a6';
-      const mid = '#8db2e0';
-      const zenith = '#123f8e';
+      const horizon = dusk ? '#ffcf94' : '#dcecff';
+      const mid = dusk ? '#8fa8cf' : '#8ec2f4';
+      const zenith = dusk ? '#12295c' : '#1553b4';
       const ground = '#6b7a63';
       for (let y = 0; y < h; y++) {
         const t = y / h; // 0 = zenith, 1 = nadir
@@ -282,11 +287,11 @@ export function createSky(scene: Scene): SkyResult {
       // Sun glow and disc.
       const sunX = w * 0.5;
       const sunY = h * (0.5 - SUN_ELEVATION / Math.PI);
-      const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 0.30);
-      glow.addColorStop(0, 'rgba(255,255,250,1)');
-      glow.addColorStop(0.05, 'rgba(255,252,236,0.95)');
-      glow.addColorStop(0.20, 'rgba(255,246,214,0.30)');
-      glow.addColorStop(1, 'rgba(255,246,214,0)');
+      const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * (dusk ? 0.34 : 0.22));
+      glow.addColorStop(0, 'rgba(255,255,255,1)');
+      glow.addColorStop(0.05, dusk ? 'rgba(255,238,200,0.95)' : 'rgba(255,255,252,0.9)');
+      glow.addColorStop(0.20, dusk ? 'rgba(255,190,120,0.35)' : 'rgba(255,255,255,0.16)');
+      glow.addColorStop(1, 'rgba(255,240,210,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
@@ -360,6 +365,7 @@ export function createGround(scene: Scene, grass: Texture): Mesh {
   mat.albedoTexture = grass;
   grass.uScale = 420;
   grass.vScale = 420;
+  mat.albedoColor = new Color3(0.86, 0.88, 0.82);
   mat.roughness = 0.95;
   mat.metallic = 0;
   ground.material = mat;
@@ -714,12 +720,22 @@ export function createScenery(scene: Scene, track: Track, concrete: Texture, sta
   const s0 = track.samples[0];
   const gantry = new TransformNode('gantry', scene);
   for (const side of [-1, 1]) {
-    const leg = MeshBuilder.CreateBox('gantryLeg', { width: 0.6, height: 7, depth: 0.6 }, scene);
+    const leg = MeshBuilder.CreateBox('gantryLeg', { width: 0.95, height: 7, depth: 0.95 }, scene);
     leg.position = new Vector3(side * (track.halfWidth + 1.6), 3.5, 0);
+    const plinth = MeshBuilder.CreateBox('gantryPlinth', { width: 1.6, height: 0.6, depth: 1.6 }, scene);
+    plinth.position = new Vector3(side * (track.halfWidth + 1.6), 0.3, 0);
+    plinth.material = gantryMat;
+    plinth.parent = gantry;
+    plinth.isPickable = false;
     leg.material = gantryMat;
     leg.parent = gantry;
     leg.isPickable = false;
   }
+  const brace = MeshBuilder.CreateBox('gantryBrace', { width: (track.halfWidth + 2) * 2, height: 0.35, depth: 0.35 }, scene);
+  brace.position = new Vector3(0, 5.6, 0);
+  brace.material = gantryMat;
+  brace.parent = gantry;
+  brace.isPickable = false;
   const beam = MeshBuilder.CreateBox('gantryBeam', { width: (track.halfWidth + 2) * 2, height: 1.4, depth: 0.7 }, scene);
   beam.position = new Vector3(0, 7.2, 0);
   beam.material = gantryMat;

@@ -22,7 +22,7 @@ import { Vehicle } from './vehicle';
 import { EngineAudio } from './audio';
 import { InputManager, type ControlMode } from './input';
 import { buildCar, type CarVisual } from './render/car';
-import { createGround, createPitBuilding, createScenery, createSky, createTrackMeshes, asphaltTexture, barrierTexture, checkerTexture, concreteTexture, grassTexture, kerbTexture, standTexture } from './render/world';
+import { createGround, createPitBuilding, createScenery, createSky, createTrackMeshes, asphaltTexture, barrierTexture, checkerTexture, concreteTexture, grassTexture, kerbTexture, standTexture, type TimeOfDay } from './render/world';
 
 export type QualityPreset = 'auto' | 'low' | 'medium' | 'high';
 export type CameraMode = 'chase' | 'hood';
@@ -99,6 +99,10 @@ export class Game {
   private shadows: ShadowGenerator | null = null;
   private pipeline: DefaultRenderingPipeline | null = null;
   private mirrorCamera: FreeCamera | null = null;
+  private hemi!: HemisphericLight;
+  private skyMesh: Mesh | null = null;
+  private skyEnv: unknown = null;
+  timeOfDay: TimeOfDay = 'day';
   mirrorEnabled = true;
 
   private accumulator = 0;
@@ -138,12 +142,12 @@ export class Game {
     this.scene.clearColor = new Color4(0.55, 0.68, 0.85, 1);
     this.scene.ambientColor = new Color3(0.15, 0.16, 0.2);
     this.scene.fogMode = Scene.FOGMODE_EXP2;
-    this.scene.fogDensity = 0.00032;
-    this.scene.fogColor = new Color3(0.7, 0.79, 0.9);
+    this.scene.fogDensity = 0.00026;
+    this.scene.fogColor = new Color3(0.78, 0.85, 0.94);
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    this.scene.imageProcessingConfiguration.exposure = 1.06;
-    this.scene.imageProcessingConfiguration.contrast = 1.12;
+    this.scene.imageProcessingConfiguration.exposure = 1.02;
+    this.scene.imageProcessingConfiguration.contrast = 1.08;
 
     this.track = new Track(TRACK_POINTS);
     this.race = new RaceSim(this.track, DEFAULT_GRID);
@@ -197,14 +201,17 @@ export class Game {
   }
 
   private buildWorld(): void {
-    const { sunDirection, environmentTexture } = createSky(this.scene);
+    const { sky, sunDirection, environmentTexture } = createSky(this.scene, this.timeOfDay);
+    this.skyMesh = sky;
+    this.skyEnv = environmentTexture;
     this.scene.environmentTexture = environmentTexture;
     this.scene.environmentIntensity = 1.05;
 
     const hemi = new HemisphericLight('hemi', new Vector3(0, 1, 0), this.scene);
-    hemi.intensity = 0.5;
-    hemi.diffuse = new Color3(0.62, 0.74, 0.95);
-    hemi.groundColor = new Color3(0.26, 0.27, 0.22);
+    hemi.intensity = 0.55;
+    hemi.diffuse = new Color3(0.72, 0.82, 1);
+    hemi.groundColor = new Color3(0.3, 0.32, 0.28);
+    this.hemi = hemi;
 
     // Fill light from the opposite side so bodywork never goes to mud.
     const fill = new DirectionalLight('fill', new Vector3(-0.4, -0.5, -0.7), this.scene);
@@ -213,9 +220,9 @@ export class Game {
     fill.specular = new Color3(0.2, 0.22, 0.25);
 
     const sun = new DirectionalLight('sun', sunDirection.scale(-1), this.scene);
-    sun.intensity = 3.8;
-    sun.diffuse = new Color3(1, 0.95, 0.86);
-    sun.specular = new Color3(1, 0.99, 0.95);
+    sun.intensity = 3.7;
+    sun.diffuse = new Color3(1, 0.98, 0.95);
+    sun.specular = new Color3(1, 1, 0.99);
     sun.position = sunDirection.scale(260);
     sun.shadowMinZ = 1;
     sun.shadowMaxZ = 420;
@@ -319,6 +326,27 @@ export class Game {
       }
       this.scene.environmentIntensity = 1.0;
     }
+  }
+
+  setTimeOfDay(t: TimeOfDay): void {
+    if (!this.scene || t === this.timeOfDay) return;
+    this.timeOfDay = t;
+    this.skyMesh?.dispose();
+    const oldEnv = this.skyEnv as { dispose?: () => void } | null;
+    oldEnv?.dispose?.();
+    const sky = createSky(this.scene, t);
+    this.skyMesh = sky.sky;
+    this.skyEnv = sky.environmentTexture;
+    this.scene.environmentTexture = sky.environmentTexture;
+    const dusk = t === 'dusk';
+    this.sun.direction = sky.sunDirection.scale(-1);
+    this.sun.intensity = dusk ? 2.7 : 3.7;
+    this.sun.diffuse = dusk ? new Color3(1, 0.87, 0.72) : new Color3(1, 0.98, 0.95);
+    this.hemi.intensity = dusk ? 0.42 : 0.55;
+    this.scene.fogColor = dusk ? new Color3(0.62, 0.55, 0.5) : new Color3(0.78, 0.85, 0.94);
+    this.scene.fogDensity = dusk ? 0.0004 : 0.00026;
+    this.scene.imageProcessingConfiguration.exposure = dusk ? 1.06 : 1.02;
+    if (this.pipeline) this.pipeline.imageProcessing.exposure = dusk ? 1.06 : 1.02;
   }
 
   setPreset(preset: QualityPreset): void {
@@ -429,7 +457,9 @@ export class Game {
       this.menuAngle += dt * 0.28;
       const base = playerVehicle.pos;
       const radius = 11.5;
-      const target = new Vector3(base.x, base.y + 0.2, base.z);
+      const right = playerVehicle.right;
+      // Aim left of the car so the car sits right of the title block.
+      const target = new Vector3(base.x - right.x * 3.2, base.y + 0.3, base.z - right.z * 3.2);
       const pos = new Vector3(
         base.x + Math.cos(this.menuAngle) * radius,
         base.y + 2.5 + Math.sin(this.menuAngle * 0.6) * 0.5,
