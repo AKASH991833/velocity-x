@@ -2,7 +2,11 @@
 
 A 3D sports car racing simulator for Android and the web. One car, one circuit, three laps, three opponents.
 
-**Play:** https://akash991833.github.io/velocity-x/
+**Play in the browser:** https://akash991833.github.io/velocity-x/
+
+**Android APK:** https://akash991833.github.io/velocity-x/velocity-x-1.0.0.apk (1.8 MB, Android 7.0+)
+
+The APK is a WebView build of the same bundle: it runs fully offline, no permissions beyond nothing (it requests no storage, location or camera access).
 
 Built with Babylon.js, TypeScript, Vite and React. No paid APIs, no external asset CDNs, no tracking. Everything the game renders and plays is generated at runtime, so it works offline after the first load.
 
