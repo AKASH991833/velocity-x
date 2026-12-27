@@ -267,16 +267,16 @@ export function createSky(scene: Scene, timeOfDay: TimeOfDay = 'day'): SkyResult
     width,
     height,
     (ctx, w, h) => {
-      const horizon = dusk ? '#ffd9a6' : '#b9d7f2';
-      const mid = dusk ? '#a8bcd8' : '#6fa9e6';
-      const zenith = dusk ? '#2b4a86' : '#1a63c4';
+      const horizon = dusk ? '#ffd9a6' : '#9cc3e8';
+      const mid = dusk ? '#a8bcd8' : '#2c74cc';
+      const zenith = dusk ? '#2b4a86' : '#0d4a9e';
       const ground = dusk ? '#6d7a6a' : '#93a494';
       // One linear gradient for the dome; painted in a single pass so it can
       // never be left half-filled.
       const grad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
       grad.addColorStop(0, zenith);
       grad.addColorStop(0.5, mid);
-      grad.addColorStop(0.86, dusk ? '#f0c79a' : '#93c0ea');
+      grad.addColorStop(0.86, dusk ? '#f0c79a' : '#6ba4de');
       grad.addColorStop(1, horizon);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h * 0.5);
@@ -406,9 +406,10 @@ export function createTrackMeshes(scene: Scene, track: Track, textures: {
   roadMat.albedoTexture = textures.asphalt;
   textures.asphalt.uScale = track.length / 9;
   textures.asphalt.vScale = 1.6;
-  roadMat.roughness = 0.2;
-  roadMat.metallic = 0.3;
-  roadMat.environmentIntensity = 1.6;
+  roadMat.albedoColor = new Color3(0.62, 0.63, 0.66);
+  roadMat.roughness = 0.42;
+  roadMat.metallic = 0.05;
+  roadMat.environmentIntensity = 0.7;
   roadMat.clearCoat.isEnabled = true;
   roadMat.clearCoat.intensity = 1;
   roadMat.clearCoat.roughness = 0.04;
