@@ -399,11 +399,13 @@ export function createTrackMeshes(scene: Scene, track: Track, textures: {
   roadMat.albedoTexture = textures.asphalt;
   textures.asphalt.uScale = track.length / 9;
   textures.asphalt.vScale = 1.6;
-  roadMat.roughness = 0.26;
-  roadMat.metallic = 0.22;
+  roadMat.roughness = 0.2;
+  roadMat.metallic = 0.3;
+  roadMat.environmentIntensity = 1.6;
   roadMat.clearCoat.isEnabled = true;
-  roadMat.clearCoat.intensity = 0.75;
-  roadMat.clearCoat.roughness = 0.06;
+  roadMat.clearCoat.intensity = 1;
+  roadMat.clearCoat.roughness = 0.04;
+  roadMat.clearCoat.indexOfRefraction = 1.4;
   roadMat.bumpTexture = null;
   road.material = roadMat;
   road.receiveShadows = true;
