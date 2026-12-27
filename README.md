@@ -11,8 +11,8 @@ The APK is a WebView build of the same bundle: it runs fully offline, no permiss
 Built with Babylon.js, TypeScript, Vite and React. No paid APIs, no external asset CDNs, no tracking. Everything the game renders and plays is generated at runtime, so it works offline after the first load.
 
 ![Menu](docs/screenshot-menu.png)
-![On the grid](docs/screenshot-grid.png)
-![Racing](docs/screenshot-drive.png)
+![Racing](docs/screenshot-race.png)
+![Chase camera](docs/screenshot-chase.png)
 
 ## What is in this build (Phase 1)
 
