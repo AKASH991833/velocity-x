@@ -428,11 +428,11 @@ export class Game {
     if (this.mode === 'menu') {
       this.menuAngle += dt * 0.28;
       const base = playerVehicle.pos;
-      const radius = 8.5;
+      const radius = 11.5;
       const target = new Vector3(base.x, base.y + 0.2, base.z);
       const pos = new Vector3(
         base.x + Math.cos(this.menuAngle) * radius,
-        base.y + 2.1 + Math.sin(this.menuAngle * 0.6) * 0.5,
+        base.y + 2.5 + Math.sin(this.menuAngle * 0.6) * 0.5,
         base.z + Math.sin(this.menuAngle) * radius
       );
       this.camera.position = Vector3.Lerp(this.camera.position, pos, 1 - Math.exp(-4 * dt));
@@ -488,7 +488,7 @@ export class Game {
       );
       const yaw = Math.atan2(back.x, back.z);
       this.mirrorCamera.rotation.set(-0.06, yaw, 0);
-      this.mirrorCamera.setEnabled(this.mirrorEnabled);
+      this.mirrorCamera.setEnabled(this.mirrorEnabled && this.mode === 'race');
     }
 
     // Keep the shadow frustum and reflection probe around the player.
