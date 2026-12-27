@@ -116,6 +116,6 @@ export class AIDriver {
       brake = Math.max(brake, 0.12);
     }
 
-    return { throttle, brake, steer, handbrake: 0 };
+    return { throttle, brake, steer, handbrake: 0, nos: 0 };
   }
 }

@@ -60,15 +60,15 @@ export function asphaltTexture(scene: Scene): DynamicTexture {
     512,
     512,
     (ctx, w, h) => {
-      ctx.fillStyle = '#33363c';
+      ctx.fillStyle = '#22252b';
       ctx.fillRect(0, 0, w, h);
       // Coarse aggregate.
       for (let i = 0; i < 9000; i++) {
         const x = rand() * w;
         const y = rand() * h;
         const r = 0.6 + rand() * 2.2;
-        const g = 40 + Math.floor(rand() * 45);
-        ctx.fillStyle = `rgba(${g},${g + 2},${g + 5},0.55)`;
+        const g = 30 + Math.floor(rand() * 34);
+        ctx.fillStyle = `rgba(${g},${g + 2},${g + 6},0.55)`;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -82,6 +82,21 @@ export function asphaltTexture(scene: Scene): DynamicTexture {
         ctx.moveTo(0, y);
         ctx.bezierCurveTo(w * 0.3, y + 8, w * 0.6, y - 8, w, y + 3);
         ctx.stroke();
+      }
+      // Standing water: darker pools with soft edges.
+      for (let i = 0; i < 26; i++) {
+        const cx = rand() * w;
+        const cy = rand() * h;
+        const rx = 18 + rand() * 70;
+        const ry = 10 + rand() * 34;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+        g.addColorStop(0, 'rgba(10,13,18,0.85)');
+        g.addColorStop(0.7, 'rgba(12,16,22,0.55)');
+        g.addColorStop(1, 'rgba(12,16,22,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
       }
       noise(ctx, w, h, 2500, rand, 0.12, true);
     },
@@ -237,7 +252,7 @@ export interface SkyResult {
 }
 
 const SUN_AZIMUTH = 3.4;
-const SUN_ELEVATION = 0.82;
+const SUN_ELEVATION = 0.46;
 
 export function createSky(scene: Scene): SkyResult {
   const width = 2048;
@@ -247,9 +262,9 @@ export function createSky(scene: Scene): SkyResult {
     width,
     height,
     (ctx, w, h) => {
-      const horizon = '#d8e8fb';
-      const mid = '#79aee6';
-      const zenith = '#12459c';
+      const horizon = '#ffd6a6';
+      const mid = '#8db2e0';
+      const zenith = '#123f8e';
       const ground = '#6b7a63';
       for (let y = 0; y < h; y++) {
         const t = y / h; // 0 = zenith, 1 = nadir
@@ -384,8 +399,11 @@ export function createTrackMeshes(scene: Scene, track: Track, textures: {
   roadMat.albedoTexture = textures.asphalt;
   textures.asphalt.uScale = track.length / 9;
   textures.asphalt.vScale = 1.6;
-  roadMat.roughness = 0.88;
-  roadMat.metallic = 0.02;
+  roadMat.roughness = 0.26;
+  roadMat.metallic = 0.22;
+  roadMat.clearCoat.isEnabled = true;
+  roadMat.clearCoat.intensity = 0.75;
+  roadMat.clearCoat.roughness = 0.06;
   roadMat.bumpTexture = null;
   road.material = roadMat;
   road.receiveShadows = true;

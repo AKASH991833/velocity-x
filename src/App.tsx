@@ -81,6 +81,7 @@ export default function App() {
     game.setControlMode(settings.controlMode);
     game.audio.setEnabled(settings.sound);
     game.cameraMode = settings.camera;
+    game.setMirrorEnabled(settings.preset !== 'low');
   }, [settings]);
 
   const startRace = async () => {
@@ -158,11 +159,12 @@ export default function App() {
 
       {view === 'race' && gameRef.current && (
         <>
-          <Hud game={gameRef.current} onPause={() => togglePause(true)} />
+          <Hud game={gameRef.current} onPause={() => togglePause(true)} mirror={settings.preset !== 'low'} />
           <TouchControls
             game={gameRef.current}
-            mode={settings.controlMode}
             onPause={() => togglePause(true)}
+            soundOn={settings.sound}
+            onToggleAudio={() => setSettings((s) => ({ ...s, sound: !s.sound }))}
           />
           {paused && (
             <div className="overlay">

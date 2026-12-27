@@ -11,6 +11,8 @@ import {
   Scene,
   ShadowGenerator,
   UniversalCamera,
+  FreeCamera,
+  Viewport,
   Vector3,
   WebGPUEngine
 } from '@babylonjs/core';
@@ -31,6 +33,13 @@ export interface CarDot {
   color: string;
   isPlayer: boolean;
   position: number;
+}
+
+export interface StandingRow {
+  position: number;
+  name: string;
+  isPlayer: boolean;
+  gap: string;
 }
 
 export interface Telemetry {
@@ -56,6 +65,10 @@ export interface Telemetry {
   backend: string;
   preset: QualityPreset;
   trackLength: number;
+  standings: StandingRow[];
+  nos: number;
+  nosActive: boolean;
+  mirror: boolean;
 }
 
 export interface RaceResult {
@@ -85,6 +98,8 @@ export class Game {
   private sun!: DirectionalLight;
   private shadows: ShadowGenerator | null = null;
   private pipeline: DefaultRenderingPipeline | null = null;
+  private mirrorCamera: FreeCamera | null = null;
+  mirrorEnabled = true;
 
   private accumulator = 0;
   private lastFrame = 0;
@@ -251,6 +266,15 @@ export class Game {
     camera.maxZ = 4000;
     camera.fov = 0.92;
     this.camera = camera;
+
+    const mirror = new FreeCamera('mirrorCam', new Vector3(0, 2, 0), this.scene);
+    mirror.inputs.clear();
+    mirror.minZ = 0.2;
+    mirror.maxZ = 900;
+    mirror.fov = 1.05;
+    mirror.viewport = new Viewport(0.355, 0.795, 0.29, 0.17);
+    this.mirrorCamera = mirror;
+    this.scene.activeCameras = [camera, mirror];
 
     const pipeline = new DefaultRenderingPipeline('pipeline', true, this.scene, [camera]);
     pipeline.fxaaEnabled = true;
@@ -433,8 +457,8 @@ export class Game {
         this.camera.setTarget(this.cameraTarget);
         this.camera.fov += (1.02 + Math.min(0.14, speed / 320) - this.camera.fov) * Math.min(1, dt * 5);
       } else {
-        const dist = 7.2 + Math.min(2.4, speed * 0.045);
-        const height = 2.7 + Math.min(0.8, speed * 0.012);
+        const dist = 5.9 + Math.min(1.8, speed * 0.032);
+        const height = 1.92 + Math.min(0.42, speed * 0.008);
         const pos = new Vector3(
           playerVehicle.pos.x - fwd.x * dist,
           playerVehicle.pos.y + height,
@@ -443,15 +467,28 @@ export class Game {
         const follow = 1 - Math.exp(-7 * dt);
         this.camera.position = Vector3.Lerp(this.camera.position, pos, follow);
         const look = new Vector3(
-          playerVehicle.pos.x + fwd.x * (6 + speed * 0.12),
-          playerVehicle.pos.y + 0.85,
-          playerVehicle.pos.z + fwd.z * (6 + speed * 0.12)
+          playerVehicle.pos.x + fwd.x * (7.5 + speed * 0.16),
+          playerVehicle.pos.y + 0.55,
+          playerVehicle.pos.z + fwd.z * (7.5 + speed * 0.16)
         );
         this.cameraTarget = Vector3.Lerp(this.cameraTarget, look, 1 - Math.exp(-9 * dt));
         this.camera.setTarget(this.cameraTarget);
-        const targetFov = 0.92 + Math.min(0.2, speed / 260);
+        const targetFov = 0.98 + Math.min(0.22, speed / 240);
         this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt * 3);
       }
+    }
+
+    // Rear-view mirror: a second camera looking back down the road.
+    if (this.mirrorCamera) {
+      const back = new Vector3(-playerVehicle.forward.x, 0, -playerVehicle.forward.z);
+      this.mirrorCamera.position.set(
+        playerVehicle.pos.x + back.x * 0.4,
+        playerVehicle.pos.y + 1.15,
+        playerVehicle.pos.z + back.z * 0.4
+      );
+      const yaw = Math.atan2(back.x, back.z);
+      this.mirrorCamera.rotation.set(-0.06, yaw, 0);
+      this.mirrorCamera.setEnabled(this.mirrorEnabled);
     }
 
     // Keep the shadow frustum and reflection probe around the player.
@@ -472,6 +509,27 @@ export class Game {
       if (phase === 'racing') this.audio.blip(880, 0.35, 0.09);
       if (phase === 'finished') this.onFinish?.(this.buildResults());
     }
+  }
+
+  private buildStandings(): StandingRow[] {
+    const cars = this.race.standings();
+    const leader = cars[0];
+    const pace = 38; // rough metres per second for converting distance to time
+    return cars.map((car) => {
+      const gapMetres = leader.progress - car.progress;
+      const gap = car.position === 1 ? '-' : `+${(gapMetres / pace).toFixed(3)}`;
+      return {
+        position: car.position,
+        name: car.setup.isPlayer ? 'AKASH (YOU)' : car.setup.name,
+        isPlayer: car.setup.isPlayer,
+        gap
+      };
+    });
+  }
+
+  setMirrorEnabled(on: boolean): void {
+    this.mirrorEnabled = on;
+    this.mirrorCamera?.setEnabled(on);
   }
 
   buildResults(): RaceResult[] {
@@ -517,7 +575,11 @@ export class Game {
       fps: this.fps,
       backend: this.backend,
       preset: this.resolvedPreset,
-      trackLength: this.track.length
+      trackLength: this.track.length,
+      standings: this.buildStandings(),
+      nos: v.nos,
+      nosActive: v.nosActive,
+      mirror: this.mirrorEnabled
     };
   }
 

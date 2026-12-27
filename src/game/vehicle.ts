@@ -22,9 +22,11 @@ export interface DriverInput {
   brake: number;
   steer: number;
   handbrake: number;
+  /** Nitrous: 0 or 1. Adds torque while the bottle lasts. */
+  nos?: number;
 }
 
-export const NEUTRAL_INPUT: DriverInput = { throttle: 0, brake: 0, steer: 0, handbrake: 0 };
+export const NEUTRAL_INPUT: DriverInput = { throttle: 0, brake: 0, steer: 0, handbrake: 0, nos: 0 };
 
 export interface SurfaceSample {
   /** Friction multiplier: 1 on asphalt, lower on grass and kerbs. */
@@ -100,6 +102,8 @@ export class Vehicle {
   brake = 0;
   handbrake = 0;
   reverseHold = 0;
+  nos = 1;
+  nosActive = false;
   private brakeReleased = true;
   gearShiftedAt = 0;
 
@@ -211,6 +215,12 @@ export class Vehicle {
     this.handbrake = clamp(input.handbrake, 0, 1);
     const steerInput = clamp(input.steer, -1, 1);
 
+    // Nitrous: a 3 second bottle that refills over 18 seconds.
+    const wantNos = (input.nos ?? 0) > 0.5 && this.throttle > 0.2;
+    this.nosActive = wantNos && this.nos > 0.01;
+    if (this.nosActive) this.nos = Math.max(0, this.nos - dt / 3);
+    else this.nos = Math.min(1, this.nos + dt / 18);
+
     const q = this.quat;
     const right = quatRotate(q, v3(1, 0, 0));
     const up = quatRotate(q, v3(0, 1, 0));
@@ -282,6 +292,7 @@ export class Vehicle {
     if (this.throttle < 0.03) {
       engineTorque = -(torqueAtRpm(spec, this.rpm) * 0.12 + 12) * clamp((this.rpm - spec.engine.idleRpm) / 1200, 0, 1);
     }
+    if (this.nosActive) engineTorque *= 1.34;
     if (this.rpm > spec.engine.redlineRpm) engineTorque *= 0.15;
     if (this.shiftTimer > 0) engineTorque = 0;
 

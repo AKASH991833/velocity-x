@@ -301,6 +301,40 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
   tail.material = brakeLight;
   tail.parent = root;
 
+  // Panel shut lines so the bodywork reads as panels rather than one shell.
+  const lineMat = new PBRMaterial('shutLine', scene);
+  lineMat.albedoColor = new Color3(0.03, 0.03, 0.035);
+  lineMat.roughness = 0.8;
+  for (const side of [-1, 1]) {
+    const door = MeshBuilder.CreateBox('doorLine', { width: 0.012, height: 0.42, depth: 0.02 }, scene);
+    door.position = new Vector3(side * 0.9, 0.62, 0.62);
+    door.material = lineMat;
+    door.parent = root;
+    const door2 = MeshBuilder.CreateBox('doorLine2', { width: 0.012, height: 0.42, depth: 0.02 }, scene);
+    door2.position = new Vector3(side * 0.93, 0.62, -0.85);
+    door2.material = lineMat;
+    door2.parent = root;
+    // Hood vent.
+    const vent = MeshBuilder.CreateBox('hoodVent', { width: 0.26, height: 0.03, depth: 0.34 }, scene);
+    vent.position = new Vector3(side * 0.34, 0.86, 1.32);
+    vent.rotation.x = -0.12;
+    vent.material = trim;
+    vent.parent = root;
+  }
+
+  // Exhaust tips.
+  const exhaustMat = new PBRMaterial('exhaustMat', scene);
+  exhaustMat.albedoColor = new Color3(0.55, 0.56, 0.58);
+  exhaustMat.metallic = 1;
+  exhaustMat.roughness = 0.25;
+  for (const side of [-1, 1]) {
+    const tip = MeshBuilder.CreateCylinder('exhaust', { height: 0.16, diameter: 0.11, tessellation: 10 }, scene);
+    tip.rotation.x = Math.PI / 2;
+    tip.position = new Vector3(side * 0.42, 0.3, -2.16);
+    tip.material = exhaustMat;
+    tip.parent = root;
+  }
+
   // Front grille and lower intake.
   const grille = MeshBuilder.CreateBox('grille', { width: 0.9, height: 0.18, depth: 0.08 }, scene);
   grille.position = new Vector3(0, 0.42, 2.14);
@@ -364,6 +398,16 @@ export function buildCar(scene: Scene, colorHex: string): CarVisual {
     well.position = new Vector3(x + (x > 0 ? -0.16 : 0.16), radius - 0.02, z);
     well.material = trim;
     well.parent = root;
+
+    // Brake caliper, visible through the spokes.
+    const caliper = MeshBuilder.CreateBox('caliper' + i, { width: 0.06, height: 0.16, depth: 0.07 }, scene);
+    caliper.position = new Vector3(x + (x > 0 ? -0.06 : 0.06), radius + 0.02, z + 0.12);
+    const caliperMat = new PBRMaterial('caliperMat' + i, scene);
+    caliperMat.albedoColor = new Color3(0.85, 0.12, 0.1);
+    caliperMat.metallic = 0.3;
+    caliperMat.roughness = 0.4;
+    caliper.material = caliperMat;
+    caliper.parent = spinNode;
 
     const disc = MeshBuilder.CreateCylinder('disc' + i, { height: 0.02, diameter: radius * 1.0, tessellation: 16 }, scene);
     disc.rotation.z = Math.PI / 2;

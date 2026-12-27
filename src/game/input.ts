@@ -24,6 +24,7 @@ export class InputManager {
   throttle = 0;
   brake = 0;
   handbrake = 0;
+  nos = 0;
 
   onAction?: (action: 'pause' | 'camera' | 'restart') => void;
 
@@ -108,6 +109,10 @@ export class InputManager {
     this.touchHandbrake = Math.max(0, Math.min(1, v));
   }
 
+  setNos(v: number): void {
+    this.nos = Math.max(0, Math.min(1, v));
+  }
+
   reset(): void {
     this.keys.clear();
     this.touchSteer = 0;
@@ -155,6 +160,7 @@ export class InputManager {
     const maxStep = steerRate * dt;
     this.steer += Math.abs(delta) < maxStep ? delta : Math.sign(delta) * maxStep;
     this.handbrake = this.keys.has(' ') ? 1 : this.touchHandbrake;
+    if (this.keys.has('shift') || this.keys.has('n')) this.nos = 1;
   }
 
   read(): DriverInput {
@@ -162,7 +168,8 @@ export class InputManager {
       throttle: this.throttle,
       brake: this.brake,
       steer: this.steer,
-      handbrake: this.handbrake
+      handbrake: this.handbrake,
+      nos: this.nos
     };
   }
 }
